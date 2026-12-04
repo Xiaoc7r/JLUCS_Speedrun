@@ -54,7 +54,7 @@ https://github.com/Xiaoc7r/JLUCS_Speedrun
 
 尤其在低年级阶段，大多数人并没有很强的自学、项目和实习意识，最自然的路径就是跟着培养方案上课考试卷绩点。等到了大三保研无望以后，考研就成了阻力最小、信息最多、身边人也最多的一条路。
 
-<img width="600" height="412" alt="f461b35164673b28e31d9169a0c24113" src="https://github.com/user-attachments/assets/42a425ae-d9e5-4a6d-920a-f0dbfc7c96ba" />
+<img width="600" height="412" alt="吉林大学计算机学院毕业去向统计" src="https://github.com/user-attachments/assets/42a425ae-d9e5-4a6d-920a-f0dbfc7c96ba" />
 
 *泥吉计院真实统计去向，据25吉大升上交群友评价：表内数据比他那年还拉了现实更好一些。
 

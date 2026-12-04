@@ -36,7 +36,9 @@ for (const chapter of chapters) {
     chapter.headings.push({id,title:label,depth});
     return `<h${depth} id="${id}">${text}<a class="heading-anchor" href="#${id}" aria-label="链接到此节">#</a></h${depth}>\n`;
   };
-  chapter.html = marked.parse(chapter.markdown,{gfm:true,renderer});
+  chapter.html = marked.parse(chapter.markdown,{gfm:true,renderer})
+    .replace(/<img(?=\s)/g,'<img loading="lazy" decoding="async"')
+    .replace(/<a href="https?:\/\/[^"]+"/g,'$& target="_blank" rel="noopener noreferrer"');
   let current = {chapter:chapter.id,id:chapter.id,title:chapter.title,text:''};
   for(const line of chapter.markdown.split('\n')) {
     const h=line.match(/^### (.*)/);
