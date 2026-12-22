@@ -1,21 +1,31 @@
-# 网页版维护
+# 维护求职知识库
 
-网站正文自动读取仓库根目录 `README.md`，不维护第二份文案。修改原 README 后，GitHub Actions 自动构建并部署 GitHub Pages。
+[在线阅读](https://xiaoc7r.github.io/JLUCS_Speedrun/) · [写文章](https://xiaoc7r.github.io/JLUCS_Speedrun/#write)
 
-## 本地构建
+## 添加文章
 
-需要 Node.js 22，无需安装依赖：
+1. 在网站右上角点「写文章」，手机上点加号。选择分类，首行用 `# 标题`，第一段写简介。`## 小节` 会进入目录。
+2. 左侧编辑 Markdown，右侧核对预览。草稿仅保存在当前浏览器，每篇已有文章各有一份草稿，新文章共用一份草稿。换设备前可下载备份。
+3. 点「提交到 GitHub」，打开 GitHub，粘贴已复制的全文并确认提交。网站本身不会代你授权或推送。没有仓库写权限的人只能按 GitHub 的流程提出修改。
+4. 合入 main 后，Pages 自动更新目录、正文、搜索和分类。确认上线后，可以重置本机草稿再写下一篇。
+
+也可以直接在仓库 `library/分类名/文件名.md` 新建文件。支持就业攻略、项目实战、面试八股、简历求职、课程资料五个目录。文件名在所有分类中要唯一，发布后尽量保持不变，以保留旧链接和收藏。请仅提交可公开内容。新文章使用标准 Markdown，图片使用公开的 HTTPS 地址，预览窗口禁止访问外部图片。
+
+## 修改已有资料
+
+- 就业指南的「编辑」打开根目录 README 的 GitHub 编辑页。保留原来的 details 结构、章节顺序和编号，避免旧书签失效。
+- 拓展文章的「编辑」在网页里载入正文。完成后核对 GitHub 最新版本，全选原文再粘贴替换。
+- 课程按仓库根目录的「年份-学期-课程名」自动收录。简介和首页优先顺序在 `website/catalog.mjs`。课程文件保留在原目录，站点只生成链接。
+- 原文两张图的本地副本和来源见 `assets/SOURCES.md`。`vendor` 内包含 Marked 及其许可证。
+
+## 本地检查
+
+在 Git 工作区使用 Node.js 22 或更新版本，无需安装依赖。
 
 ```sh
 node website/build.mjs
+node --test website/check.mjs
+python -m http.server 8080 --directory website/dist
 ```
 
-生成目录为 `website/dist/`。用任意静态 HTTP 服务预览此目录。所有资源使用相对路径，兼容 GitHub Pages 的 `/JLUCS_Speedrun/` 子路径。
-
-页面按原文 `<details>` 拆为前言、四章与后记。小节目录、搜索索引与阅读时间自动生成；图片以原始字节随站点发布，来源记录在 `assets/SOURCES.md`。
-
-`vendor/marked.esm.js` 为 Marked 的本地构建文件，避免读者访问网站时依赖外部脚本 CDN。其许可证保存在同目录。
-
-## 部署
-
-仓库 Settings → Pages → Build and deployment 选择 GitHub Actions；工作流为 `.github/workflows/pages.yml`。预期网址为 https://xiaoc7r.github.io/JLUCS_Speedrun/ 。
+工作流在 `.github/workflows/pages.yml`，站点发布目录为 `website/dist`。新增课程目录需先提交到 Git，构建时通过 HEAD 读取目录名。

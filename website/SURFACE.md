@@ -1,17 +1,5 @@
-# Reading website
+# 求职知识库
 
-Mode: Read. Audience and source are defined by the user's README and reference sites. The user requested direct implementation using those references; routine choices are delegated.
+Mode: Read. Extend the existing reading surface and DiyJobResume controls to a searchable library.
 
-## Direction contract
-
-THESIS: A usable employment handbook with standard documentation wayfinding and the restrained utility appearance of DiyJobResume.
-
-OWN-WORLD: Warm off-white surfaces, charcoal text, restrained clay links, fine neutral rules, compact utility controls. No gradients or ornamental hero artwork.
-
-STORY: A student reads the author's original introduction, chooses one of four chapters, finds an answer via contents or search, and continues to the next chapter.
-
-FIRST VIEWPORT: A 76px masthead, a 282px chapter tree, a calm central reading column, and a 208px local contents rail. At phone width, the tree becomes a drawer and local contents recedes. Source title and paragraphs lead immediately.
-
-FORM: User-pinned documentation conventions and reference utility style override the direction roll. seed:033b6f65bc3e721a. Code-led reading surface. The signature interaction is persistent chapter context while section links and search jump directly to the answer.
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+A warm paper ground, dark text and a clay mark tie the header and search to the reading view. A print-style study desk identifies the landing page. Show the title and search first, then category navigation and saved materials. Make the same collection available as a compact list. Keep the original chapter tree and progress on article pages. Writing uses a separate distraction-free view with explicit local draft and GitHub publication states.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="description" content="吉大计算机求职知识库。查阅本科就业攻略、项目实战、面试八股、简历和吉大课程资料。">
+<title>吉大计算机求职知识库 · JLUCS Speedrun</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./library.css">
+<script>document.documentElement.classList.add("boot");try{document.documentElement.dataset.theme=localStorage.getItem('jlu-theme')||'light'}catch{}</script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#reading">跳到正文</a>
+<header class="topbar">
+  <button id="menu" class="icon-button mobile-menu" aria-label="打开章节目录" aria-controls="sidebar" aria-expanded="false">{{icon:menu}}</button>
+  <a class="brand" href="#home"><img src="./favicon.svg" alt="" width="36" height="36">JLUCS Speedrun</a>
+  <nav class="primary" aria-label="主导航">
+    <a href="#home">知识库</a><a href="#intro">就业指南</a><a href="#saved">{{icon:save}}我的收藏</a>
+  </nav>
+  <div class="header-actions">
+    <a class="resume-link" href="https://xiaoc7r.github.io/DiyJobResume/" target="_blank" rel="noopener">简历工坊 {{icon:out}}</a>
+    <button id="search-open" class="icon-button" aria-label="搜索知识库">{{icon:search}}</button>
+    <a class="icon-button github" href="https://github.com/Xiaoc7r/JLUCS_Speedrun" aria-label="GitHub 仓库" target="_blank" rel="noopener">{{icon:github}}</a>
+    <button id="theme" class="icon-button" aria-label="切换深色模式">{{icon:moon}}{{icon:sun}}</button>
+    <a class="action" href="#write" aria-label="写文章">{{icon:plus}}<span>写文章</span></a>
+  </div>
+</header>
+<main id="library" tabindex="-1" hidden>
+  <section class="hero">
+    <div>
+      <h1>吉大计算机<span>求职知识库</span></h1>
+      <p>从第一门专业课到第一份 Offer，写给吉大学弟学妹的就业指南。</p>
+      <label class="query">{{icon:search}}<input id="query" type="search" aria-label="搜索全部内容" placeholder="搜索攻略、项目、八股和课程资料…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+    </div>
+    <img src="./assets/desk.webp" width="1060" height="528" fetchpriority="high" alt="">
+  </section>
+  <section class="filter-bar" aria-label="浏览方式">
+    <nav id="filters" aria-label="内容分类"></nav>
+    <div class="switch">
+      <button data-view="grid" aria-label="卡片视图" title="卡片视图">{{icon:grid}}</button>
+      <button data-view="list" aria-label="列表视图" title="列表视图">{{icon:list}}</button>
+    </div>
+  </section>
+  <div id="terms" hidden></div>
+  <div id="count" role="status"></div>
+  <section id="results" aria-label="资料列表"></section>
+  <footer class="site-footer"><span>JLUCS Speedrun</span><a href="https://github.com/Xiaoc7r/JLUCS_Speedrun/issues">反馈与建议</a><a href="#home" id="to-top">回到顶部 ↑</a></footer>
+</main>
+<div class="layout">{{reader}}
+<main id="writer" hidden tabindex="-1">
+  <div class="writer-tools">
+    <a href="#home" id="exit">{{icon:left}} 返回</a><h1>写文章</h1>
+    <select id="category" aria-label="文章分类"></select>
+    <span id="draft-status" role="status"></span>
+    <button id="reset-draft">重置</button><button id="download">下载 .md</button>
+    <button class="action" id="publish">提交到 GitHub {{icon:out}}</button>
+  </div>
+  <div class="panes">
+    <label>Markdown<textarea spellcheck="false" id="source" placeholder="# 文章标题&#10;&#10;第一段会用作知识库里的简介。"></textarea></label>
+    <div>实时预览<iframe title="Markdown 预览" sandbox=""></iframe></div>
+  </div>
+  <p id="help">草稿只保存在当前浏览器。提交前请移除个人隐私，合并到 main 后正文将公开。</p>
+</main>
+<dialog id="handoff" aria-labelledby="handoff-title">
+  <div class="search-head"><strong id="handoff-title">在 GitHub 完成发布</strong><button class="icon-button" aria-label="关闭">{{icon:close}}</button></div>
+  <p id="file"></p><p id="step"></p>
+  <div><button id="copy">复制全文</button><a class="action" target="_blank" rel="noopener noreferrer">打开 GitHub {{icon:out}}</a></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script type="application/json" id="catalog">{{data}}</script>
+<noscript><style>.sidebar,.page-toc,.header-actions{display:none}.layout{display:block}main{max-width:800px;margin:auto}.chapter{display:block!important}</style></noscript>
+</body>
+</html>

@@ -2,7 +2,7 @@ name: Deploy reading guide
 on:
   push:
     branches: [main]
-    paths: ['README.md', 'website/**', '.github/workflows/pages.yml']
+    paths: ['README.md', 'website/**', 'library/**', '20*/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,12 +23,15 @@ jobs:
           sparse-checkout: |
             README.md
             website
+            library
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build from README
+      - name: Build knowledge library
         run: node website/build.mjs
+      - name: Check published content
+        run: node --test website/check.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
