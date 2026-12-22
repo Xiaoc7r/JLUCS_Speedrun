@@ -149,17 +149,67 @@ $('#drawer-close').addEventListener('click', () => closeMenu());
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !dialog.open) closeMenu();
 });
-function updateThemeControl() {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  $('#theme').setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#1b1b19' : '#faf9f5';
+const themeButton = $('#theme');
+const root = document.documentElement;
+let wantsDark = root.dataset.theme === 'dark';
+let activeReveal = null;
+let refreshPreview = null;
+
+function applyTheme() {
+  const theme = wantsDark ? 'dark' : 'light';
+  root.dataset.theme = theme;
+  themeButton.title = wantsDark ? '切换日间模式' : '切换夜间模式';
+  themeButton.setAttribute('aria-pressed', String(wantsDark));
+  $('meta[name="theme-color"]').content = wantsDark ? '#1b1b19' : '#faf9f5';
+  refreshPreview?.();
 }
-updateThemeControl();
-$('#theme').addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = theme;
-  remember('jlu-theme', theme);
-  updateThemeControl();
+applyTheme();
+
+themeButton.addEventListener('click', () => {
+  // Use the requested state even if the previous snapshot is still pending.
+  wantsDark = !wantsDark;
+  remember('jlu-theme', wantsDark ? 'dark' : 'light');
+  if (activeReveal || !document.startViewTransition || reduceMotion.matches || document.hidden) {
+    activeReveal?.cancel();
+    applyTheme();
+    return;
+  }
+
+  const rect = themeButton.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
+  root.style.setProperty('--theme-origin', x + 'px ' + y + 'px');
+  root.style.setProperty('--theme-radius', radius + 'px');
+  root.dataset.themeReveal = '';
+
+  const reveal = (activeReveal = {});
+  function cleanup() {
+    if (activeReveal !== reveal) return;
+    clearTimeout(reveal.timer);
+    activeReveal = null;
+    delete root.dataset.themeReveal;
+    root.style.removeProperty('--theme-origin');
+    root.style.removeProperty('--theme-radius');
+  }
+  try {
+    const transition = document.startViewTransition(() => {
+      if (activeReveal === reveal) applyTheme();
+    });
+    reveal.cancel = () => {
+      transition.skipTransition();
+      cleanup();
+    };
+    reveal.timer = setTimeout(() => {
+      reveal.cancel();
+      applyTheme();
+    }, 1800);
+    transition.ready.catch(() => {});
+    transition.finished.then(cleanup, cleanup);
+  } catch {
+    cleanup();
+    applyTheme();
+  }
 });
 $('#back-top').addEventListener('click', (e) => {
   e.preventDefault();
@@ -372,7 +422,7 @@ function route(id) {
     if (link.hash === '#' + section) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (!writing) $('#theme').onclick = null;
+  if (!writing) refreshPreview = null;
   if (!home && !writing) return true;
   cancelAnimationFrame(navigationFrame);
   observer?.disconnect();
@@ -380,7 +430,7 @@ function route(id) {
   activeChapter = null;
   scrollTo({ top: 0, behavior: 'instant' });
   if (writing) {
-    openWriter(data, editing ? document.getElementById(id.slice(5)) : null);
+    refreshPreview = openWriter(data, editing ? document.getElementById(id.slice(5)) : null);
     return false;
   }
   if (favorites !== (id === 'saved')) {

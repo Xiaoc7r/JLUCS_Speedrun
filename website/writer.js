@@ -77,7 +77,6 @@ export function openWriter(data, page) {
     refresh = setTimeout(preview, 130);
   }
   area.oninput = select.onchange = save;
-  $('#theme').onclick = preview;
   $('#download').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([area.value], { type: 'text/markdown;charset=utf-8' }));
@@ -123,4 +122,5 @@ export function openWriter(data, page) {
     await copy();
   };
   preview();
+  return preview;
 }
