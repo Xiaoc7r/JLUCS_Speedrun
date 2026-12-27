@@ -2,7 +2,7 @@ export const repo = 'https://github.com/Xiaoc7r/JLUCS_Speedrun';
 export const guide = '就业攻略',
   course = '课程资料',
   tech = '技术知识体系';
-export const categories = [guide, tech, '项目实战', '简历求职', '工具与资源', course];
+export const categories = [guide, tech, '项目实战', '工具与资源', course];
 export const groups = [
   ['写在前面', 'file', ['intro']],
   ['本科就业指南', 'book', ['part-1', 'part-2', 'part-3', 'part-4', 'afterword'], guide],
@@ -13,16 +13,15 @@ export const groups = [
     tech,
   ],
   ['我的项目', 'code', ['dovideo', 'cityhub'], '项目实战'],
-  ['简历与面试', 'case', ['history', 'resume', 'deep-dive', 'interviews'], '简历求职'],
   ['工具与资源', 'box', ['tools', 'courses'], '工具与资源'],
 ];
 export const related = {
   intro: ['s-1-1', 's-3-4', 'note-agent', 'courses'],
-  'part-1': ['s-2-1', 's-3-1', 'note-interviews'],
+  'part-1': ['s-2-1', 's-3-1'],
   'part-2': ['note-java', 'note-cityhub', 'note-agent', 'note-dovideo'],
-  'part-3': ['note-history', 'note-resume', 'note-deep-dive', 'note-interviews'],
-  'part-4': ['note-deep-dive', 'note-tools'],
-  'note-agent': ['note-dovideo', 'note-mq', 'note-deep-dive'],
+  'part-3': ['note-tools', 'note-dovideo', 'note-cityhub'],
+  'part-4': ['note-tools'],
+  'note-agent': ['note-dovideo', 'note-mq'],
   'note-redis': ['note-cityhub', 'note-mysql', 'note-systems'],
   'note-mq': ['note-cityhub', 'note-dovideo', 'note-redis'],
   'note-jvm': ['note-java', 'note-basics', 'note-dovideo'],
@@ -31,12 +30,8 @@ export const related = {
   'note-spring': ['note-mysql', 'note-java', 'note-systems'],
   'note-mysql': ['note-cityhub', 'note-spring', 'note-redis'],
   'note-systems': ['note-cityhub', 'note-mq', 'note-redis'],
-  'note-dovideo': ['note-agent', 'note-mq', 'note-deep-dive'],
-  'note-cityhub': ['note-redis', 'note-mysql', 'note-deep-dive'],
-  'note-history': ['s-3-4', 'note-resume', 'note-dovideo'],
-  'note-resume': ['s-3-5', 'note-tools', 'note-history'],
-  'note-deep-dive': ['s-3-9', 'note-dovideo', 'note-cityhub'],
-  'note-interviews': ['s-3-7', 's-3-11', 'note-deep-dive'],
+  'note-dovideo': ['note-agent', 'note-mq'],
+  'note-cityhub': ['note-redis', 'note-mysql'],
   courses: ['note-basics', 'note-java', 'note-tools'],
 };
 const descriptions = {
@@ -88,7 +83,6 @@ export function courses(folders) {
 export const seeAlso = {
   's-2-6': ['note-dovideo', 'note-cityhub', 'note-java'],
   's-2-8': ['note-agent', 'note-dovideo'],
-  's-3-4': ['note-history', 'note-resume', 'note-tools'],
-  's-3-7': ['note-interviews'],
-  's-3-9': ['note-deep-dive', 'note-mq'],
+  's-3-4': ['note-tools'],
+  's-3-9': ['note-mq'],
 };

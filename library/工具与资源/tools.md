@@ -4,7 +4,7 @@
 
 [打开 DiyJobResume](https://xiaoc7r.github.io/DiyJobResume/) · [查看源码](https://github.com/Xiaoc7r/DiyJobResume)
 
-第一版可以直接套用模板，先写清项目和实习。需要自己控制段落、字号和间距时切到 Markdown，导出 PDF 后再检查分页和链接。改措辞可以参考 [简历迭代示例](#note-history)。
+第一版可以直接套用模板，先写清项目和实习。需要自己控制段落、字号和间距时切到 Markdown，导出 PDF 后再检查分页和链接。
 
 ## 优质开源项目
 
