@@ -6,12 +6,6 @@
 
 第一版可以直接套用模板，先写清项目和实习。需要自己控制段落、字号和间距时切到 Markdown，导出 PDF 后再检查分页和链接。改措辞可以参考 [简历迭代示例](#note-history)。
 
-## 秋招管理工具
-
-[秋序 · 项目主页](https://github.com/Xiaoc7r/CRD_fallcalendar) · [下载已发布版本](https://github.com/Xiaoc7r/CRD_fallcalendar/releases)
-
-同时投递多个岗位时，把岗位、最近一次沟通、下一轮时间和待跟进事项记在一起。个人投递记录留在自己的设备上。
-
 ## 优质开源项目
 
 - [OpenJDK 21 更新仓库](https://github.com/openjdk/jdk21u) 适合沿着 HashMap.put、线程池 execute 的调用路径读实现。

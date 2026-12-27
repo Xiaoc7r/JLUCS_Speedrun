@@ -49,14 +49,35 @@ test('topics, cross references and search stay in sync', async () => {
   assert.equal(data.materials.length, info.courses);
   assert.ok(info.topics >= 9 && info.questions > 0);
   const anchors = new Set(search.map((row) => row.id));
-  for (const [, id] of html.matchAll(/<summary><h2 id="([^"]+)"/g)) assert.ok(anchors.has(id), id);
+  for (const [, id] of html.matchAll(/<summary><h[23] id="([^"]+)"/g)) assert.ok(anchors.has(id), id);
   for (const [key, targets] of Object.entries(data.related)) {
     assert.ok(ids.includes(key), key);
     for (const id of targets) assert.ok(ids.includes(id), id);
   }
-  assert.equal(html.match(/<details class="question"/g).length, info.questions);
+  assert.equal(html.match(/<details class="question"/g).length, info.questions + info.projectQuestions);
   assert.doesNotMatch(
     JSON.stringify(data.sources),
     /面试官您好|my name is|当前内容暂时无法|暂时无法在飞书|\[图片\]/i,
   );
+});
+
+test('guide revisions render as links, paragraphs and separate interview answers', async () => {
+  const search = JSON.parse(await read('./dist/search.json'));
+  const guide = html.split('<script type="application/json" id="catalog"')[0];
+  assert.ok(guide.includes('https://leetcode.cn/studyplan/top-100-liked/'));
+  assert.ok(guide.includes('https://codetop.cc/home'));
+  assert.ok(!guide.includes('**08.01到12月末'));
+  assert.match(guide, /<a href="#s-2-7">前面2.7已经说的很清楚了。<\/a>/);
+  assert.match(guide, /<strong>尽量对于简历上每一个字[^<]+<\/strong>/);
+  assert.match(guide, /<h3 id="s-4-7">4.7 拿到一个 Offer/);
+  assert.ok(!ids.includes('s-4-8'));
+  assert.ok(guide.split('id="afterword"')[1].split('</article>')[0].match(/<p>/g).length >= 12);
+  for (const [id, word] of [
+    ['note-dovideo', 'Critic'],
+    ['note-cityhub', '一人一单'],
+  ]) {
+    assert.ok(search.some((r) => r.chapter === id && r.topic && r.title.includes(word)));
+  }
+  const published = html + JSON.stringify(search);
+  assert.doesNotMatch(published, /面试官您好，我是|my\.feishu\.cn\/sync/i);
 });

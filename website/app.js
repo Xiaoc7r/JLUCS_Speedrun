@@ -129,7 +129,7 @@ for (const b of all('[data-term]'))
   };
 function makeToc() {
   headings = [...current.querySelectorAll('h2,h3')].filter(
-    (h) => h.id && !(h.matches('h2') && current.id.startsWith('part-')),
+    (h) => h.id && !h.matches('.question h3') && !(h.matches('h2') && current.id.startsWith('part-')),
   );
   if (current.id === 'intro') headings.unshift(current.querySelector('h1'));
   const links = headings
@@ -162,8 +162,16 @@ function scheduleProgress() {
       headings.filter((h) => h.getBoundingClientRect().top <= innerHeight * 0.27).at(-1) || headings[0];
     for (const a of all('.nav-sub,#toc-links a,#local a')) {
       const on = decodeURI(a.hash.slice(1)) === active?.id;
-      if (on) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
+      if (on) {
+        if (!a.hasAttribute('aria-current') && a.parentElement.id === 'toc-links') {
+          const pane = a.parentElement;
+          const box = a.getBoundingClientRect();
+          const bounds = pane.getBoundingClientRect();
+          if (box.top < bounds.top || box.bottom > bounds.bottom)
+            pane.scrollTop += box.top - bounds.top - pane.clientHeight / 3;
+        }
+        a.setAttribute('aria-current', 'location');
+      } else a.removeAttribute('aria-current');
     }
   });
 }
@@ -245,6 +253,7 @@ function navigate(focus = false) {
     id = decodeURIComponent(location.hash.slice(1));
   } catch {}
   if (!id || id === 'home' || id === 'reading') id = 'intro';
+  if (id === 's-4-8') id = 's-4-7';
   if (id.startsWith('term-')) {
     if (!document.getElementById(id)) {
       $('#course-query').value = '';
@@ -366,7 +375,7 @@ function renderSearch() {
   const terms = q.split(/\s+/);
   const matches = [];
   for (const s of index) {
-    const section = byId.get(s.chapter)?.title || s.meta || '';
+    const section = [byId.get(s.chapter)?.title || s.meta, s.topic].filter(Boolean).join(' · ');
     const title = s.title.toLowerCase();
     const body = s.text.toLowerCase();
     const full = title + ' ' + body + ' ' + section.toLowerCase();

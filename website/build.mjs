@@ -11,7 +11,8 @@ const dist = path.join(dir, 'dist');
 await fs.mkdir(path.join(dist, 'assets'), { recursive: true });
 const source = await fs.readFile(path.join(root, 'README.md'), 'utf8');
 const sourceHash = createHash('sha256').update(source).digest('hex');
-let markdown = source.replace(/^\uFEFF/, '');
+// The reader generates its own IDs on the numbered headings.
+let markdown = source.replace(/^\uFEFF/, '').replace(/<a id="s-\d+-\d+"><\/a>/g, '');
 
 markdown = markdown.replace(/^\[\*\*在线阅读 · 吉大计算机求职知识库 →\*\*\].*$/m, '');
 const sources = await fs.readFile(path.join(dir, 'assets/SOURCES.md'), 'utf8');
@@ -119,6 +120,8 @@ for (const [label, symbol, slugs, folder] of groups) {
     pages.push(page);
     const renderer = new marked.Renderer();
     const quiz = page.category === tech;
+    const project = page.category === '项目实战';
+    const questionDepth = quiz ? 2 : project ? 3 : 0;
     let count = 0;
     page.headings = [];
     renderer.heading = ({ tokens, depth }) => {
@@ -130,7 +133,7 @@ for (const [label, symbol, slugs, folder] of groups) {
       ids.add(id);
       page.headings.push({ id, title, depth });
       const anchor =
-        quiz && depth === 2
+        depth === questionDepth
           ? ''
           : `<a class="heading-anchor" href="#${id}" aria-label="链接到此节">#</a>`;
       return `<h${depth} id="${id}">${text}${anchor}</h${depth}>\n`;
@@ -144,16 +147,24 @@ for (const [label, symbol, slugs, folder] of groups) {
         '>https://github.com/Xiaoc7r/JLUCS_Speedrun</a>',
         '>在 GitHub 上查看原文 ' + icon('out') + '</a>',
       );
-    const sections = page.headings.filter((h) => h.depth === (page.file || page.id === 'intro' ? 2 : 3));
-    const parts = page.html.split(page.file || page.id === 'intro' ? /(?=<h2 id=")/ : /(?=<h3 id=")/);
+    const sectionDepth = page.file || page.id === 'intro' ? 2 : 3;
+    const sections = page.headings.filter((h) => h.depth === sectionDepth);
+    // Keep project topics in the outline, but index every follow-up independently.
+    const boundary = project ? /(?=<h[23] id=")/ : sectionDepth === 2 ? /(?=<h2 id=")/ : /(?=<h3 id=")/;
+    const parts = page.html.split(boundary);
+    const headingsById = new Map(page.headings.map((h) => [h.id, h]));
+    const headingOf = (part) => headingsById.get(part.match(/^<h[23] id="([^"]+)"/)?.[1]);
+    let topic;
     for (const part of parts) {
-      const heading = sections.find((h) => part.startsWith('<h' + h.depth + ' id="' + h.id + '"'));
+      const heading = headingOf(part);
+      if (project && heading?.depth === 2) topic = heading.title;
       const text = plain(part);
       if (text)
         search.push({
           chapter: page.id,
           id: heading?.id || page.id,
           title: heading?.title || page.title,
+          topic: heading?.depth === 3 ? topic : undefined,
           text,
         });
     }
@@ -175,17 +186,19 @@ for (const [label, symbol, slugs, folder] of groups) {
         })
         .join('');
     }
-    if (quiz && parts.length > 1) {
-      page.html =
-        parts[0] +
-        '<button class="expand" aria-expanded="false">展开全部答案</button>' +
-        parts
-          .slice(1)
-          .map((s, i) => {
-            const cut = s.indexOf('</h2>') + 5;
-            return `<details class="question" ${i === 0 ? 'open' : ''}><summary>${s.slice(0, cut)}${icon('down')}</summary><div>${s.slice(cut)}<a class="question-link" href="#${sections[i].id}">${icon('link')} 链接到这一题</a></div></details>`;
-          })
-          .join('');
+    if (questionDepth && page.headings.some((h) => h.depth === questionDepth)) {
+      let first = true;
+      page.html = parts
+        .map((part, index) => {
+          if (!index) return part + '<button class="expand" aria-expanded="false">展开全部答案</button>';
+          const heading = headingOf(part);
+          if (heading?.depth !== questionDepth) return part;
+          const cut = part.indexOf(`</h${questionDepth}>`) + 5;
+          const open = first && quiz ? ' open' : '';
+          first = false;
+          return `<details class="question"${open}><summary>${part.slice(0, cut)}${icon('down')}</summary><div>${part.slice(cut)}<a class="question-link" href="#${heading.id}">${icon('link')} 链接到这一题</a></div></details>`;
+        })
+        .join('');
     }
     if (page.id === 'courses') {
       page.html += `<label class="course-search">${icon('search')}<input type="search" id="course-query" placeholder="搜索课名、PTA、实验…" aria-label="搜索课程"></label>
@@ -239,6 +252,9 @@ const info = {
   notes: notes.length,
   courses: materials.length,
   topics: notes.filter((n) => n.category === tech).length,
+  projectQuestions: notes
+    .filter((n) => n.category === '项目实战')
+    .flatMap((n) => n.headings.filter((h) => h.depth === 3)).length,
   questions: notes
     .filter((n) => n.category === tech)
     .flatMap((n) => n.headings.filter((h) => h.depth === 2)).length,

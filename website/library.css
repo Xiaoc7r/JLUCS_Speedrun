@@ -680,13 +680,13 @@ details:not([open]) > summary > svg:last-child,
   cursor: pointer;
   padding: 18px 0;
 }
-.question summary h2 {
+.question summary :is(h2, h3) {
   margin: 0;
   font-size: 1.15em;
   line-height: 1.7;
 }
 .question[open] summary svg,
-.question[open] h2 {
+.question[open] :is(h2, h3) {
   color: var(--accent);
 }
 .question > div {
@@ -985,7 +985,7 @@ details:not([open]) > summary > svg:last-child,
   #intro > p:first-of-type {
     font-size: 1.03em;
   }
-  .question summary h2 {
+  .question summary :is(h2, h3) {
     font-size: 1.07em;
   }
   .writer-tools select,
