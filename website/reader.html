@@ -1,2 +1,41 @@
-<aside id="sidebar" class="sidebar" aria-label="章节目录"><a href="#home" class="return">{{icon:left}} 返回知识库</a><nav>{{nav}}</nav><div class="sidebar-bottom"><a href="https://github.com/Xiaoc7r/JLUCS_Speedrun/issues" target="_blank" rel="noopener">提问与反馈</a><span>写给后来者的一份攻略</span></div></aside><button class="drawer-shade" id="drawer-close" aria-label="关闭目录" hidden></button><main id="reading" tabindex="-1"><div class="reading-bar"><span id="breadcrumb">前言</span><span id="read-time"></span><label class="size">A<input id="size" type="range" min="14" max="22" value="16" aria-label="正文字号"><b>A</b></label><a id="edit-top">编辑</a><button id="save-page" class="icon-button" aria-label="收藏本文">{{icon:save}}</button></div>{{articles}}<nav id="page-nav" class="page-nav" aria-label="章节翻页"></nav><footer class="article-footer"><a id="edit" href="https://github.com/Xiaoc7r/JLUCS_Speedrun/edit/main/README.md" target="_blank" rel="noopener">在 GitHub 上编辑原文</a><a href="#reading" id="back-top">回到顶部</a></footer></main><aside class="page-toc" aria-label="本章目录"><div class="toc-title">本章目录</div><nav id="toc-links"></nav><div class="reading-progress"><span id="progress-label">已读 0%</span><div><i id="progress-fill"></i></div></div></aside></div>
-<dialog id="search-dialog" aria-label="搜索知识库"><div class="search-head">{{icon:search}}<input id="search-input" type="search" placeholder="搜索标题、实习、考研、Offer…" aria-label="搜索关键词" autocomplete="off"><button id="search-close" class="icon-button" aria-label="关闭搜索">{{icon:close}}</button></div><div id="search-status" role="status">输入关键词，搜索全部章节。</div><div id="search-results"></div><div class="search-foot"><span>Enter 打开首条结果</span><span>Esc 关闭</span></div></dialog>
+  <nav class="primary" aria-label="主导航">
+    <a href="#intro">就业指南</a><a href="#note-basics">技术八股</a><a href="#note-dovideo">项目</a><a href="#note-history">简历与面试</a><a href="#courses">课程资料</a><a href="#note-tools">工具</a>
+  </nav>
+  <div class="header-actions">
+    <button id="search-open" aria-label="搜索全文">{{icon:search}}<span>搜索全文</span><kbd>Ctrl K</kbd></button>
+    <a class="icon-button" href="#saved" title="我的收藏" aria-label="我的收藏">{{icon:save}}</a>
+    <button id="theme" class="icon-button" aria-label="夜间模式" aria-pressed="false" title="切换夜间模式">{{icon:appearance}}</button>
+    <a class="icon-button github" href="https://github.com/Xiaoc7r/JLUCS_Speedrun" aria-label="GitHub 仓库" target="_blank" rel="noopener">{{icon:github}}</a>
+  </div>
+</header>
+<div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="章节目录">
+    <nav>{{nav}}</nav>
+    <div class="sidebar-footer"><a href="#write">{{icon:pen}}写文章</a><a href="https://github.com/Xiaoc7r/JLUCS_Speedrun/issues" target="_blank" rel="noopener">反馈与建议 {{icon:out}}</a></div>
+  </aside>
+  <button id="drawer-close" aria-label="关闭目录" hidden></button>
+  <main id="reading" tabindex="-1">
+    <div class="reading-bar"><span id="breadcrumb"></span><span id="read-time"></span>
+      <button class="icon-button" id="save-page" aria-label="收藏本文">{{icon:save}}</button>
+      <button id="copy-link" title="复制链接" class="icon-button" aria-label="复制链接">{{icon:link}}</button>
+    </div>
+    <details id="local"><summary>本页目录 {{icon:down}}</summary><nav></nav></details>
+    {{articles}}
+    <section id="saved" hidden><h1>我的收藏</h1><p>仅保存在当前浏览器。</p><div></div></section>
+    <nav id="related" aria-label="延伸阅读"></nav>
+    <nav id="page-nav" aria-label="翻页"></nav>
+    <footer class="article-footer"><a id="edit" rel="noopener">{{icon:pen}}编辑本文</a><a href="#reading" id="back-top">回到顶部 {{icon:up}}</a></footer>
+  </main>
+  <aside class="page-toc" aria-label="本页目录">
+    <div class="toc-title">{{icon:list}}本页目录</div>
+    <nav id="toc-links"></nav>
+    <div class="reading-progress"><span id="progress-label">已读 0%</span><div><i id="progress-fill"></i></div></div>
+    <label class="size">A<input id="size" type="range" min="14" max="22" value="16" aria-label="正文字号"><b>A</b></label>
+    <nav id="quick"></nav>
+  </aside>
+</div>
+<dialog id="search-dialog" aria-label="搜索全文">
+  <div class="search-head">{{icon:search}}<input id="search-input" type="search" placeholder="搜索章节、知识点、课程…" aria-label="搜索关键词" autocomplete="off"><button id="search-close" class="icon-button" aria-label="关闭搜索">{{icon:close}}</button></div>
+  <div id="search-status" role="status"></div><div id="search-results"></div>
+  <div class="search-foot"><span>Enter 打开首条结果</span><span>Esc 关闭</span></div>
+</dialog>

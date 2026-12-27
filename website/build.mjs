@@ -44,7 +44,11 @@ const intro = markdown
   .replace(/<a id="part-1"><\/a>/g, '')
   .replace(/\n---\s*$/, '');
 const chapters = [
-  { id: 'intro', title: '前言', markdown: intro },
+  {
+    id: 'intro',
+    title: '关于这个项目',
+    markdown: intro.replace(/^# JLUCS_Speedrun\s*/, '# 吉大计算机本科就业指南\n\n'),
+  },
   ...matches.map((m, i) => ({
     id: i < matches.length - 1 ? `part-${i + 1}` : 'afterword',
     title: clean(m[1]),
@@ -53,7 +57,7 @@ const chapters = [
 ];
 
 import { icon } from './icons.js';
-import { guide, categories, courses, arrange } from './catalog.mjs';
+import { guide, categories, courses, groups, related, seeAlso, tech, course } from './catalog.mjs';
 
 const folders = execFileSync('git', ['ls-tree', '--name-only', '-z', 'HEAD'], {
   cwd: root,
@@ -79,76 +83,152 @@ for (const category of categories) {
   }
 }
 
-const pages = [...chapters, ...notes];
-const ids = new Set(pages.map((p) => p.id));
+const pages = [];
+const lookup = new Map([...chapters, ...notes].map((p) => [p.id, p]));
+const terms = [...new Set(materials.map((m) => m.term))];
+lookup.set('courses', {
+  id: 'courses',
+  title: '吉大课程资料',
+  markdown: '# 吉大课程资料\n\n按学期查找实验、课件和复习资料。课程名称链接到 GitHub 原目录。',
+});
+const nav = [];
+const ids = new Set(lookup.keys());
 const search = [];
-for (const page of pages) {
-  const renderer = new marked.Renderer();
-  page.headings = [];
-  let sequence = 0;
-  renderer.heading = ({ tokens, depth }) => {
-    const text = marked.Parser.parseInline(tokens);
-    const title = clean(text);
-    const number = !page.file && title.match(/^(\d+\.\d+)\b/);
-    const id = number ? 's-' + number[1].replace('.', '-') : page.id + '-h-' + ++sequence;
-    if (ids.has(id)) throw Error('Duplicate heading: ' + id);
-    ids.add(id);
-    page.headings.push({ id, title, depth });
-    return `<h${depth} id="${id}">${text}<a class="heading-anchor" href="#${id}" aria-label="链接到此节">#</a></h${depth}>\n`;
-  };
-  page.html = marked
-    .parse(page.markdown, { renderer, gfm: true })
-    .replace(/<img(?=\s)/g, '<img loading="lazy" decoding="async"')
-    .replace(/<a href="https?:\/\/[^"]+"/g, '$& target="_blank" rel="noopener noreferrer"');
-  const plain = (html) =>
-    clean(html.replace(/<a class="heading-anchor".*?<\/a>/g, '').replace(/<[^>]+>/g, ' ')).replace(
-      /\s+/g,
-      ' ',
-    );
-  page.excerpt = plain(page.html.match(/<p>([\s\S]+?)<\/p>/)?.[1] || '').slice(0, 105);
-  page.meta = '约 ' + Math.max(1, Math.ceil(plain(page.html).length / 450)) + ' 分钟';
-  const parts = page.html.split(/(?=<h3 id="s-)/);
-  for (const part of parts) {
-    const heading = page.headings.find((h) => part.startsWith('<h3 id="' + h.id + '"'));
-    search.push({
-      chapter: page.id,
-      id: heading?.id || page.id,
-      title: heading?.title || page.title,
-      text: plain(part),
-    });
+const pta = materials.find((c) => c.id === 'course-2024-大二上-数据结构');
+if (pta) pta.pta = pta.href + '/' + encodeURIComponent('2024大二上数据结构PTA');
+
+const plain = (html) =>
+  clean(html.replace(/<a class="heading-anchor".*?<\/a>/g, '').replace(/<[^>]+>/g, ' ')).replace(
+    /\s+/g,
+    ' ',
+  );
+for (const [label, symbol, slugs, folder] of groups) {
+  const section = slugs.map((slug) => lookup.get(slug) || lookup.get('note-' + slug));
+  for (const n of notes) {
+    if (
+      (n.category === folder || (folder === '工具与资源' && n.category === course)) &&
+      !section.includes(n)
+    )
+      section.push(n);
   }
+  const links = [];
+  for (const page of section) {
+    if (!page || pages.includes(page)) throw Error('Check navigation for ' + label);
+    page.group = label;
+    page.category ??= guide;
+    pages.push(page);
+    const renderer = new marked.Renderer();
+    const quiz = page.category === tech;
+    let count = 0;
+    page.headings = [];
+    renderer.heading = ({ tokens, depth }) => {
+      const text = marked.Parser.parseInline(tokens);
+      const title = clean(text);
+      const number = !page.file && title.match(/^(\d+\.\d+)\b/);
+      const id = number ? 's-' + number[1].replace('.', '-') : page.id + '-h-' + ++count;
+      if (ids.has(id)) throw Error('Duplicate heading: ' + id);
+      ids.add(id);
+      page.headings.push({ id, title, depth });
+      const anchor =
+        quiz && depth === 2
+          ? ''
+          : `<a class="heading-anchor" href="#${id}" aria-label="链接到此节">#</a>`;
+      return `<h${depth} id="${id}">${text}${anchor}</h${depth}>\n`;
+    };
+    page.html = marked
+      .parse(page.markdown, { renderer, gfm: true })
+      .replace(/<img(?=\s)/g, '<img loading="lazy" decoding="async"')
+      .replace(/<a href="https?:\/\/[^"]+"/g, '$& target="_blank" rel="noopener noreferrer"');
+    if (page.id === 'intro')
+      page.html = page.html.replace(
+        '>https://github.com/Xiaoc7r/JLUCS_Speedrun</a>',
+        '>在 GitHub 上查看原文 ' + icon('out') + '</a>',
+      );
+    const sections = page.headings.filter((h) => h.depth === (page.file || page.id === 'intro' ? 2 : 3));
+    const parts = page.html.split(page.file || page.id === 'intro' ? /(?=<h2 id=")/ : /(?=<h3 id=")/);
+    for (const part of parts) {
+      const heading = sections.find((h) => part.startsWith('<h' + h.depth + ' id="' + h.id + '"'));
+      const text = plain(part);
+      if (text)
+        search.push({
+          chapter: page.id,
+          id: heading?.id || page.id,
+          title: heading?.title || page.title,
+          text,
+        });
+    }
+    if (!page.file && sections.length) {
+      page.html = parts
+        .map((part) => {
+          const heading = sections.find((h) => part.startsWith('<h3 id="' + h.id + '"'));
+          const peers = seeAlso[heading?.id];
+          if (!peers) return part;
+          return (
+            part +
+            '<nav class="see-also" aria-label="本节延伸阅读">' +
+            icon('link') +
+            peers
+              .map((id) => '<a href="#' + id + '">' + escape(lookup.get(id).title) + '</a>')
+              .join('') +
+            '</nav>'
+          );
+        })
+        .join('');
+    }
+    if (quiz && parts.length > 1) {
+      page.html =
+        parts[0] +
+        '<button class="expand" aria-expanded="false">展开全部答案</button>' +
+        parts
+          .slice(1)
+          .map((s, i) => {
+            const cut = s.indexOf('</h2>') + 5;
+            return `<details class="question" ${i === 0 ? 'open' : ''}><summary>${s.slice(0, cut)}${icon('down')}</summary><div>${s.slice(cut)}<a class="question-link" href="#${sections[i].id}">${icon('link')} 链接到这一题</a></div></details>`;
+          })
+          .join('');
+    }
+    if (page.id === 'courses') {
+      page.html += `<label class="course-search">${icon('search')}<input type="search" id="course-query" placeholder="搜索课名、PTA、实验…" aria-label="搜索课程"></label>
+        <div id="terms">${['', ...terms].map((term) => `<button data-term="${term}" aria-pressed="${!term}">${term || '全部学期'}</button>`).join('')}</div>
+        <div id="course-count" role="status"></div><div id="course-list"></div>`;
+    }
+    const title =
+      page.id === 'courses'
+        ? '吉大课程资料'
+        : page.id === 'note-tools'
+          ? '简历工坊与学习资源'
+          : page.title.replace(/^(\d+)\.\s*/, '$1. ');
+    const link = `<a class="nav-main" href="#${page.id}">${escape(title)}</a>`;
+    if (!page.file && page.id.startsWith('part-')) {
+      links.push(
+        `<details class="branch"><summary>${link}${icon('down')}</summary>${sections.map((h) => `<a class="nav-sub" href="#${h.id}">${escape(h.title)}</a>`).join('')}</details>`,
+      );
+    } else links.push(link);
+  }
+  nav.push(
+    `<details class="group" open><summary>${icon(symbol)}${label}${icon('down')}</summary>${links.join('')}</details>`,
+  );
 }
-const items = arrange(
-  chapters,
-  notes.map((n) => ({ id: n.id, title: n.title, category: n.category, text: n.excerpt, meta: n.meta })),
-  materials,
-);
+if (pages.length !== lookup.size) throw Error('Unlisted article');
+const items = pages.map(({ id, title, category, group }) => ({ id, title, category, group }));
 search.push(...materials);
-const nav = pages
-  .map((c) => {
-    const sections = c.headings.filter((h) => h.depth === (c.file ? 2 : 3));
-    return `<details class="nav-group" open>
-    <summary><a href="#${c.id}" data-chapter="${c.id}">${escape(c.title)}</a>${sections.length ? '<span class="chevron"></span>' : ''}</summary>
-    ${sections.map((h) => `<a class="nav-sub" href="#${h.id}">${escape(h.title)}</a>`).join('')}
-  </details>`;
-  })
-  .join('');
 const articles = pages
   .map(
-    (c) =>
-      `<article class="chapter" id="${c.id}" data-title="${escape(c.title)}" data-file="${escape(c.file || 'README.md')}" data-category="${c.file ? c.category : guide}">${c.html}</article>`,
+    (p) =>
+      `<article class="chapter" id="${p.id}" data-file="${escape(p.file || 'README.md')}" data-category="${p.category}"${p.id === 'intro' ? '' : ' hidden'}>${p.html}</article>`,
   )
   .join('\n');
-const template = (filename) => fs.readFile(path.join(dir, filename), 'utf8');
+const template = (f) => fs.readFile(path.join(dir, f), 'utf8');
 const shell = (await template('index.html')).replace('{{reader}}', await template('reader.html'));
 const data = JSON.stringify({
   items,
+  materials,
   categories,
-  search,
+  related,
   sources: Object.fromEntries(notes.map((c) => [c.id, c.markdown])),
 }).replaceAll('<', '\\u003c');
 const html = shell.replace(/\{\{(.*?)\}\}/g, (_, key) =>
-  key.startsWith('icon:') ? icon(key.slice(5)) : { nav, articles, data }[key],
+  key.startsWith('icon:') ? icon(key.slice(5)) : { nav: nav.join(''), articles, data }[key],
 );
 const info = {
   source: 'README.md',
@@ -158,6 +238,10 @@ const info = {
   images: imageSources.length,
   notes: notes.length,
   courses: materials.length,
+  topics: notes.filter((n) => n.category === tech).length,
+  questions: notes
+    .filter((n) => n.category === tech)
+    .flatMap((n) => n.headings.filter((h) => h.depth === 2)).length,
 };
 await fs.writeFile(path.join(dist, 'index.html'), html);
 await fs.writeFile(path.join(dist, 'search.json'), JSON.stringify(search));
@@ -168,9 +252,9 @@ for (const file of [
   'library.css',
   'app.js',
   'icons.js',
+  'theme.js',
   'writer.js',
   'favicon.svg',
-  'assets/desk.webp',
   'vendor/marked.esm.js',
   'vendor/LICENSE.md',
 ]) {

@@ -1,8 +1,44 @@
 export const repo = 'https://github.com/Xiaoc7r/JLUCS_Speedrun';
 export const guide = '就业攻略',
-  course = '课程资料';
-export const categories = [guide, '项目实战', '面试八股', '简历求职', course];
-
+  course = '课程资料',
+  tech = '技术知识体系';
+export const categories = [guide, tech, '项目实战', '简历求职', '工具与资源', course];
+export const groups = [
+  ['写在前面', 'file', ['intro']],
+  ['本科就业指南', 'book', ['part-1', 'part-2', 'part-3', 'part-4', 'afterword'], guide],
+  [
+    tech,
+    'layers',
+    ['basics', 'java', 'jvm', 'mysql', 'redis', 'spring', 'mq', 'systems', 'agent'],
+    tech,
+  ],
+  ['我的项目', 'code', ['dovideo', 'cityhub'], '项目实战'],
+  ['简历与面试', 'case', ['history', 'resume', 'deep-dive', 'interviews'], '简历求职'],
+  ['工具与资源', 'box', ['tools', 'courses'], '工具与资源'],
+];
+export const related = {
+  intro: ['s-1-1', 's-3-4', 'note-agent', 'courses'],
+  'part-1': ['s-2-1', 's-3-1', 'note-interviews'],
+  'part-2': ['note-java', 'note-cityhub', 'note-agent', 'note-dovideo'],
+  'part-3': ['note-history', 'note-resume', 'note-deep-dive', 'note-interviews'],
+  'part-4': ['note-deep-dive', 'note-tools'],
+  'note-agent': ['note-dovideo', 'note-mq', 'note-deep-dive'],
+  'note-redis': ['note-cityhub', 'note-mysql', 'note-systems'],
+  'note-mq': ['note-cityhub', 'note-dovideo', 'note-redis'],
+  'note-jvm': ['note-java', 'note-basics', 'note-dovideo'],
+  'note-java': ['note-jvm', 'note-spring', 'note-systems'],
+  'note-basics': ['note-jvm', 'courses'],
+  'note-spring': ['note-mysql', 'note-java', 'note-systems'],
+  'note-mysql': ['note-cityhub', 'note-spring', 'note-redis'],
+  'note-systems': ['note-cityhub', 'note-mq', 'note-redis'],
+  'note-dovideo': ['note-agent', 'note-mq', 'note-deep-dive'],
+  'note-cityhub': ['note-redis', 'note-mysql', 'note-deep-dive'],
+  'note-history': ['s-3-4', 'note-resume', 'note-dovideo'],
+  'note-resume': ['s-3-5', 'note-tools', 'note-history'],
+  'note-deep-dive': ['s-3-9', 'note-dovideo', 'note-cityhub'],
+  'note-interviews': ['s-3-7', 's-3-11', 'note-deep-dive'],
+  courses: ['note-basics', 'note-java', 'note-tools'],
+};
 const descriptions = {
   数据结构: 'PTA 题解、栈与队列、字符串匹配、图和树的课程讲义。',
   计组logisim实验: 'Logisim 电路文件和 MIPS 指定指令 CPU 设计报告。',
@@ -34,53 +70,25 @@ export function courses(folders) {
           id: 'course-' + folder,
           category: course,
           term,
-          title: key === 'java' ? 'Java' : key,
+          title: key === 'java' ? 'Java' : key.replace('logisim', ' Logisim '),
           text: descriptions[key] || folder,
           meta: year + ' · ' + term,
           href: repo + '/tree/main/' + encodeURIComponent(folder),
         },
       ];
     })
-    .sort((a, b) => a.meta.localeCompare(b.meta, 'zh-CN'));
+    .sort(
+      (a, b) =>
+        '一二三四'.indexOf(a.term[1]) - '一二三四'.indexOf(b.term[1]) ||
+        a.term.charCodeAt(2) - b.term.charCodeAt(2) ||
+        a.title.localeCompare(b.title, 'zh-CN'),
+    );
 }
 
-export function arrange(chapters, notes, materials) {
-  const summaries = [
-    ['本科就业方向的选择与冲突', '保研、考研、留学和直接就业，几条路什么时候开始互相挤占时间？'],
-    ['本科就业视角下应该卷什么', '绩点、竞赛、项目、实习和算法，哪些准备更贴近你的目标岗位？'],
-    ['可执行的本科就业实践路线', '从投出第一份简历，到实习转正、面试和秋招 Offer 选择。'],
-    ['本科就业中的常见误区与决策错误', '聊聊等准备好了才投递、只看公司名气和过早停止面试的代价。'],
-  ];
-  const items = chapters.map((c, i) => ({
-    category: guide,
-    id: c.id,
-    title: c.title.replace(/^\d+\.\s*/, ''),
-    text: summaries.find(([name]) => c.title.includes(name))?.[1] || c.excerpt,
-    meta:
-      c.id === 'intro'
-        ? '前言'
-        : c.id === 'afterword'
-          ? '后记'
-          : '第 ' + i + ' 章 · ' + c.headings.filter((h) => h.depth === 3).length + ' 节',
-  }));
-  Object.assign(items[0], {
-    title: '吉大本科就业攻略',
-    text: '从放弃考研到暑期转正，写给吉大学弟学妹的求职经历和一路上的选择。',
-    meta:
-      chapters.length -
-      2 +
-      ' 章 · ' +
-      chapters.flatMap((c) => c.headings).filter((h) => h.depth === 3).length +
-      ' 节',
-  });
-  const order = [
-    'intro',
-    'note-dovideo',
-    'note-redis',
-    'note-resume',
-    'course-2024-大二上-数据结构',
-    'note-cityhub',
-  ];
-  const rank = (c) => (order.indexOf(c.id) < 0 ? order.length : order.indexOf(c.id));
-  return [...notes, ...items, ...materials].sort((a, b) => rank(a) - rank(b));
-}
+export const seeAlso = {
+  's-2-6': ['note-dovideo', 'note-cityhub', 'note-java'],
+  's-2-8': ['note-agent', 'note-dovideo'],
+  's-3-4': ['note-history', 'note-resume', 'note-tools'],
+  's-3-7': ['note-interviews'],
+  's-3-9': ['note-deep-dive', 'note-mq'],
+};

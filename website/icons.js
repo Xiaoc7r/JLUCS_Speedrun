@@ -13,6 +13,13 @@ export const icon = (name) => {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 };
 const extra = {
+  case: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12q9 4 18 0M12 12v4"/>',
+  box: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="M12 20V4m-7 7 7-7 7 7"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  pen: '<path d="m15 5 4 4M4 20l4-1L21 6l-3-3L5 16z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>',
   save: '<path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/>',
   left: '<path d="M20 12H4m7-7-7 7 7 7"/>',
   arrow: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
